@@ -1,4 +1,4 @@
-const supabase = require('../config/supabase');
+const { supabase } = require('../config/supabase');
 const { successResponse } = require('../utils/response');
 
 const getFeedback = async (req, res, next) => {

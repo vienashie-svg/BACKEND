@@ -1,12 +1,27 @@
 const { createClient } = require('@supabase/supabase-js');
 
 const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
+const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-if (!supabaseUrl || !supabaseKey) {
-  console.warn("Missing Supabase configuration in environment variables.");
+if (!supabaseUrl) {
+  throw new Error("SUPABASE_URL is missing from environment variables.");
+}
+if (!supabaseServiceRoleKey) {
+  throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing from environment variables.");
+}
+if (!supabaseAnonKey) {
+  console.warn("SUPABASE_ANON_KEY is missing — user-scoped queries may fail.");
 }
 
-const supabase = createClient(supabaseUrl, supabaseKey);
+// Admin client: uses the service role key — bypasses Row Level Security.
+// Use ONLY for privileged server-side operations (user creation, password reads, etc.)
+const supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey, {
+  auth: { autoRefreshToken: false, persistSession: false }
+});
 
-module.exports = supabase;
+// Standard client: uses the anon key — respects Row Level Security.
+// Use for regular data queries after the user is authenticated via JWT.
+const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+module.exports = { supabase, supabaseAdmin };
